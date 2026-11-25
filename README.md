@@ -13,6 +13,7 @@ Observability and a safety net for Lakeview's patient portal: a CloudWatch dashb
 | Logs to metrics | Log metric filter turns "database check failed" into an alarm |
 | Backup and DR | AWS Backup plan with cross region copy ([`backup.tf`](infra/backup.tf)) |
 | Measured recovery | Restore into us-west-2 with RTO and RPO recorded |
+| Automated restore testing | Weekly AWS Backup restore test, failures emailed ([`restore-testing.tf`](infra/restore-testing.tf)) |
 | Incident response | Game day: broken security group found with flow logs and CloudTrail, fixed through Terraform, RCA written |
 
 ## Results
@@ -22,6 +23,7 @@ Observability and a safety net for Lakeview's patient portal: a CloudWatch dashb
 | SEV1 alarm | Desired tasks 0 → ALARM email, back to 2 → OK email | _pending_ |
 | Cross region copy | Recovery point in `lakeview-dr` (us-west-2) | _pending_ |
 | Restore | Database restored in us-west-2. **RTO:** __ min. **RPO:** up to 24 h | _pending_ |
+| Weekly restore test | Completed with duration recorded | _pending_ |
 | Game day | Database alarm fired, root cause found in CloudTrail, fixed by `terraform apply` | _pending_ |
 | RCA | [`docs/rca-…md`](docs) | _pending_ |
 

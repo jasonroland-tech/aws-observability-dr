@@ -63,22 +63,25 @@ When RDS shows the instance **Available**, note the time again.
 
 **8. Delete the restored instance** (us-west-2, RDS > Delete, no final snapshot). It bills while it exists.
 
+**9. Make restore testing automatic.** What you just did by hand, AWS Backup now does every Monday at 4 AM Central (`restore-testing.tf`): restore the latest backup, keep it 1 hour, delete it, record the result and duration. A failed restore emails you. To see it now: AWS Backup > **Restore testing** > `lakeview_weekly_restore_test` > the selection > run it once on demand if the console offers it, or check back after Monday. 📸 the completed restore test with its duration.
+*Interview line:* "Our backups are tested every week automatically, and a failed restore pages us."
+
 ## Lab 3: Game day and incident report (40 min)
 
-**9. Break it the way it really breaks.** Someone "cleans up" a security group. EC2 > Security groups > `lakeview-dev-db` > Inbound rules > delete the 5432 rule from `lakeview-dev-app`. Note the time.
+**10. Break it the way it really breaks.** Someone "cleans up" a security group. EC2 > Security groups > `lakeview-dev-db` > Inbound rules > delete the 5432 rule from `lakeview-dev-app`. Note the time.
 
-**10. Hit the app.** `for i in $(seq 1 20); do curl -s $URL/db; echo; sleep 2; done`. You'll see `"database": "unavailable"`.
+**11. Hit the app.** `for i in $(seq 1 20); do curl -s $URL/db; echo; sleep 2; done`. You'll see `"database": "unavailable"`.
 
-**11. Respond using only the tools.** When **portal-cannot-reach-database** emails you, follow [`docs/runbook.md#database`](docs/runbook.md):
+**12. Respond using only the tools.** When **portal-cannot-reach-database** emails you, follow [`docs/runbook.md#database`](docs/runbook.md):
 1. RDS is **Available**, so the database is up.
 2. The flow logs (`/lakeview/vpc-flow-logs/lakeview-dev`) show **REJECT** to port 5432, so the network is blocking it.
 3. CloudTrail **RevokeSecurityGroupIngress** shows who did it and when. 📸
 
-**12. Fix it through code.** In `aws-app-platform/envs/dev`: `terraform plan` shows the missing rule (drift), and `terraform apply` puts it back. `/db` returns `connected` and the alarm emails OK.
+**13. Fix it through code.** In `aws-app-platform/envs/dev`: `terraform plan` shows the missing rule (drift), and `terraform apply` puts it back. `/db` returns `connected` and the alarm emails OK.
 
-**13. Write the incident report.** Copy [`docs/rca-template.md`](docs/rca-template.md) to `docs/rca-2026-xx-xx-db-security-group.md` and fill it in: timeline, root cause with evidence, how it was detected, and action items (for example, an SCP or IAM condition that blocks security group changes outside Terraform). This file is one of the best things in your portfolio.
+**14. Write the incident report.** Copy [`docs/rca-template.md`](docs/rca-template.md) to `docs/rca-2026-xx-xx-db-security-group.md` and fill it in: timeline, root cause with evidence, how it was detected, and action items (for example, an SCP or IAM condition that blocks security group changes outside Terraform). This file is one of the best things in your portfolio.
 
-**14. Clean up.** `terraform destroy` here **first**, then the platform. Backup vaults with recovery points must be emptied before they delete: AWS Backup > each vault > delete recovery points (both regions).
+**15. Clean up.** `terraform destroy` here **first**, then the platform. Backup vaults with recovery points must be emptied before they delete: AWS Backup > each vault > delete recovery points (both regions).
 
 ## Interview talking points
 
