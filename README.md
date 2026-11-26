@@ -27,6 +27,12 @@ Observability and a safety net for Lakeview's patient portal: a CloudWatch dashb
 | Game day | Database alarm fired, root cause found in CloudTrail, fixed by `terraform apply` | _pending_ |
 | RCA | [`docs/rca-…md`](docs) | _pending_ |
 
+## Engineering standards
+
+- **Every push:** format and validate checks, tests, and a Trivy scan for misconfigurations and committed secrets, published to the repo's Security tab.
+- **Dependabot** opens weekly pull requests to keep GitHub Actions, Terraform providers, packages and base images current.
+- **Changes go through pull requests** with a template (what and why, testing, risk and rollback, security impact) and a CODEOWNERS review.
+
 ## Run it
 
 See [LAB-GUIDE.md](LAB-GUIDE.md). Watches the stack built by [aws-app-platform](https://github.com/jasonroland-tech/aws-app-platform).
