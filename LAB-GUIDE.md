@@ -12,7 +12,7 @@
 - [ ] `aws sso login --profile lakeview-dev && export AWS_PROFILE=lakeview-dev`
 - [ ] Order matters: **apply this stack after the platform, destroy it before the platform.**
 
-## Lab 1: See it and get paged (40 min)
+## Part 1: See it and get paged (40 min)
 
 **1. Apply.**
 ```bash
@@ -43,7 +43,7 @@ Every description links to [`docs/runbook.md`](docs/runbook.md). An alert withou
 
 **4. Fire the SEV1 on purpose.** ECS > service `patient-portal` > Update > desired tasks **0**. Within about 3 minutes: email "ALARM: portal-DOWN-no-healthy-targets". Set desired tasks back to **2**; an "OK" email follows. 📸 both emails.
 
-## Lab 2: Backups you've actually restored (45 min)
+## Part 2: Backups you've actually restored (45 min)
 
 **5. Read the plan.** AWS Backup > Backup plans > `lakeview-portal-daily`: daily at 3 AM Central, kept 7 days, **copied to `lakeview-dr` in us-west-2**.
 *Why a second region:* a regional outage or a mistake in one region doesn't take the backups with it.
@@ -66,7 +66,7 @@ When RDS shows the instance **Available**, note the time again.
 **9. Make restore testing automatic.** What you just did by hand, AWS Backup now does every Monday at 4 AM Central (`restore-testing.tf`): restore the latest backup, keep it 1 hour, delete it, record the result and duration. A failed restore emails you. To see it now: AWS Backup > **Restore testing** > `lakeview_weekly_restore_test` > the selection > run it once on demand if the console offers it, or check back after Monday. 📸 the completed restore test with its duration.
 *Interview line:* "Our backups are tested every week automatically, and a failed restore pages us."
 
-## Lab 3: Game day and incident report (40 min)
+## Part 3: Game day and incident report (40 min)
 
 **10. Break it the way it really breaks.** Someone "cleans up" a security group. EC2 > Security groups > `lakeview-dev-db` > Inbound rules > delete the 5432 rule from `lakeview-dev-app`. Note the time.
 
