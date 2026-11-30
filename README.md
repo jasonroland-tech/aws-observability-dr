@@ -4,7 +4,7 @@
 
 **AWS Lab 6 of the Lakeview Health cloud engineering series.**
 
-Observability and a safety net for Lakeview's patient portal: a CloudWatch dashboard, alarms on what users feel (with a runbook link in every alert), a log metric filter that turns app errors into pages, daily database backups copied to a second region, a measured cross region restore, and a game day with a written incident report.
+Observability and a safety net for Lakeview's patient portal: a CloudWatch dashboard, alarms on what users feel (with a runbook link in every alert), a log metric filter that turns app errors into pages, daily database backups copied to a second region, a measured cross region restore, a game day with a written incident report, and a cost review that cuts the bill through code and proves the saving.
 
 ## What this proves
 
@@ -17,6 +17,7 @@ Observability and a safety net for Lakeview's patient portal: a CloudWatch dashb
 | Measured recovery | Restore into us-west-2 with RTO and RPO recorded |
 | Automated restore testing | Weekly AWS Backup restore test, failures emailed ([`restore-testing.tf`](infra/restore-testing.tf)) |
 | Incident response | Game day: broken security group found with flow logs and CloudTrail, fixed through Terraform, RCA written |
+| Cost management | Cost Explorer by service, a read only cost and waste report ([`cost-review.py`](scripts/cost-review.py)), dev settings cut through code with the trade off stated, dev budget and anomaly alerts ([`cost.tf`](infra/cost.tf), [`cost-review.md`](docs/cost-review.md)) |
 
 ## Results
 
@@ -28,6 +29,8 @@ Observability and a safety net for Lakeview's patient portal: a CloudWatch dashb
 | Weekly restore test | Completed with duration recorded | _pending_ |
 | Game day | Database alarm fired, root cause found in CloudTrail, fixed by `terraform apply` | _pending_ |
 | RCA | [`docs/rca-…md`](docs) | _pending_ |
+| Cost review | Monthly estimate before and after `production_like = false`; saving $__ (__%) | _pending_ |
+| Cost guardrails | Dev budget email confirmed; anomaly alert subscription set | _pending_ |
 
 ## Engineering standards
 

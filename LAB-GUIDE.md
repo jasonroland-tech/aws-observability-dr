@@ -1,8 +1,8 @@
 # Lab guide: monitoring, alerting and disaster recovery
 
-**Scenario:** The patient portal is live, and nobody knows it's broken until a nurse calls the help desk. You give the platform eyes and a safety net: a dashboard, alarms that email a person with a runbook link, daily database backups copied to a second region, a timed restore, and a game day where you break it on purpose and write the incident report.
+**Scenario:** The patient portal is live, and nobody knows it's broken until a nurse calls the help desk. You give the platform eyes and a safety net: a dashboard, alarms that email a person with a runbook link, daily database backups copied to a second region, a timed restore, and a game day where you break it on purpose and write the incident report. Then the business asks what it all costs, and you answer in dollars.
 
-**Three labs, 40 to 45 minutes each. Cost:** the platform (about $0.12 an hour) plus pennies for alarms and backups. A test restore in us-west-2 runs about 30 minutes of a micro database. Destroy everything at the end of each session.
+**Four parts, 40 to 45 minutes each. Cost:** the platform (about $0.12 an hour) plus pennies for alarms and backups. A test restore in us-west-2 runs about 30 minutes of a micro database. Destroy everything at the end of each session.
 
 📸 = screenshot for the README. Redact account IDs and your email.
 
@@ -81,10 +81,44 @@ When RDS shows the instance **Available**, note the time again.
 
 **14. Write the incident report.** Copy [`docs/rca-template.md`](docs/rca-template.md) to `docs/rca-2026-xx-xx-db-security-group.md` and fill it in: timeline, root cause with evidence, how it was detected, and action items (for example, an SCP or IAM condition that blocks security group changes outside Terraform). This file is one of the best things in your portfolio.
 
-**15. Clean up.** `terraform destroy` here **first**, then the platform. Backup vaults with recovery points must be emptied before they delete: AWS Backup > each vault > delete recovery points (both regions).
+## Part 4: The bill: find it, cut it, prove it (40 min)
+
+Managers think in dollars, not diagrams. This part answers "what does this cost, and can it cost less?" with numbers.
+
+**15. See the bill by service.** Cost Explorer shows what's already been charged (it lags about a day):
+```bash
+aws ce get-cost-and-usage --time-period Start=$(date -v-14d +%Y-%m-%d),End=$(date +%Y-%m-%d) \
+  --granularity DAILY --metrics UnblendedCost --group-by Type=DIMENSION,Key=SERVICE \
+  --query "ResultsByTime[-1].Groups[?Metrics.UnblendedCost.Amount>'0.01'].[Keys[0],Metrics.UnblendedCost.Amount]" --output table
+```
+In the console: Billing and Cost Management > **Cost Explorer** > Group by **Service**, last 14 days, daily. 📸 the chart.
+*If the dev account can't open Cost Explorer,* the management account controls that: sign in there and filter **Linked account = lakeview-dev**. The first time Cost Explorer is turned on, data can take up to a day to appear.
+
+**16. Price what's running right now.** Cost Explorer shows the past; this shows what the next month will cost if nothing changes:
+```bash
+python3 scripts/cost-review.py
+```
+[`cost-review.py`](scripts/cost-review.py) lists every always on resource with an estimated monthly cost, totals it by service, names the biggest line, and lists **waste**: unattached disks, unused Elastic IPs, stopped instances still paying for disks, old snapshots and logs kept forever. It's read only. 📸 the output.
+With the platform at its defaults, expect **VPC** (two NAT gateways and public IPs) and **RDS** (Multi AZ) near the top. Every public IPv4 address bills hourly, which surprises people.
+
+**17. Cut it through code.** Dev runs production settings (`production_like = true` in aws-app-platform): a NAT gateway in **each** AZ and a database copy in a **second** AZ. That's right for production and expensive for dev. In `aws-app-platform/envs/dev`, set `production_like = false` in `terraform.tfvars`, then:
+```bash
+terraform plan    # read it: one NAT gateway and its Elastic IP destroyed, the database changed to single AZ in place
+terraform apply
+```
+Run `python3 scripts/cost-review.py` again. 📸 the new total.
+*The trade off, said out loud:* dev can now lose a zone and go down for a while. Nobody is harmed, so the saving is worth it. Production keeps `production_like = true`.
+
+**18. Write it up and guard it.**
+- Fill in [`docs/cost-review.md`](docs/cost-review.md): before, findings, changes, after, savings per month and percent, and two sentences for a manager. Like the incident report, this document shows judgment, not just clicking.
+- `terraform apply` here adds the dev account's own budget ([`cost.tf`](infra/cost.tf)): an email at 80% of $30 and when the month is forecast to go over. Confirm the email AWS sends.
+- Billing and Cost Management > **Cost Anomaly Detection**: if a services monitor exists (AWS creates one by default), add an **alert subscription**: daily summary, your email, alert when the impact is above **$5**. 📸
+
+**19. Clean up.** `terraform destroy` here **first**, then the platform. Backup vaults with recovery points must be emptied before they delete: AWS Backup > each vault > delete recovery points (both regions). The budget is deleted with this stack.
 
 ## Interview talking points
 
 - **"How do you know it's down before users do?"** Alarms on the user experience (healthy targets, 5xx, p95), not just CPU, each with a runbook.
 - **"What's your RTO and RPO?"** Measured, not guessed: you restored cross region and timed it.
 - **"Tell me about an incident."** Walk through the game day RCA: alarm, flow logs, CloudTrail, fix through code, prevention.
+- **"How would you cut our AWS bill?"** See it by service, price what's running, find waste, then change the biggest line through code with the trade off stated. Measure before and after, and add a budget and anomaly alerts so it stays fixed.
