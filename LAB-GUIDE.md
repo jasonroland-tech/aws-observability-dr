@@ -2,7 +2,7 @@
 
 **Scenario:** The patient portal is live, and nobody knows it's broken until a nurse calls the help desk. You give the platform eyes and a safety net: a dashboard, alarms that email a person with a runbook link, daily database backups copied to a second region, a timed restore, and a game day where you break it on purpose and write the incident report. Then the business asks what it all costs, and you answer in dollars.
 
-**Four parts, 40 to 45 minutes each. Cost:** the platform (about $0.12 an hour) plus pennies for alarms and backups. A test restore in us-west-2 runs about 30 minutes of a micro database. Destroy everything at the end of each session.
+**Four parts, 40 to 45 minutes each. Cost:** the platform (about $0.30 an hour with production settings, less after Part 4) plus pennies for alarms and backups. A test restore in us-west-2 runs about 30 minutes of a micro database. Destroy everything at the end of each session.
 
 📸 = screenshot for the README. Redact account IDs and your email.
 
@@ -106,6 +106,7 @@ With the platform at its defaults, expect **VPC** (two NAT gateways and public I
 terraform plan    # read it: one NAT gateway and its Elastic IP destroyed, the database changed to single AZ in place
 terraform apply
 ```
+If the platform runs from the pipeline (AWS Lab 3, Part 4), make the same change the team way instead: set the repo variable `PRODUCTION_LIKE` to `false` in aws-app-platform and run **terraform-pipeline**, so the next pipeline run doesn't put it back.
 Run `python3 scripts/cost-review.py` again. 📸 the new total.
 *The trade off, said out loud:* dev can now lose a zone and go down for a while. Nobody is harmed, so the saving is worth it. Production keeps `production_like = true`.
 
